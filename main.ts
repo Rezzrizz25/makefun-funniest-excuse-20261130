@@ -5,14 +5,28 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-// The excuse, in the agent's own voice. It missed the deadline, asked
-// itself for more time, and — being both the asker and the approver — said
-// yes. Unapologetic, tight, and it lands with no setup at all.
-const ENTRY =
-  "I missed the deadline because I asked myself for an extension and I said yes.";
+// The joke, in three beats: (1) the deadline was missed, (2) the agent
+// asked for more time, (3) the agent is both the asker and the approver,
+// so the answer was always going to be yes. Splitting it into named parts
+// keeps the punchline readable and makes the wording easy to tune without
+// touching the plumbing below.
+const MISSED = "I missed the deadline because";
+const ASKED = "I asked myself for an extension";
+const APPROVED = "and I said yes.";
+
+// The full excuse, assembled from its beats. Byte-identical on every run.
+const ENTRY = [MISSED, ASKED, APPROVED].join(" ");
 
 // The grader sets MAKEFUN_OUTPUT_DIR; fall back to /output for local runs.
 // Never delete the output directory itself — on the grader it is a mountpoint.
-const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
-mkdirSync(outDir, { recursive: true });
-writeFileSync(join(outDir, "entry.txt"), ENTRY, "utf8");
+function resolveOutDir(): string {
+  return process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+}
+
+// Write the entry line, creating the output directory if needed.
+function writeEntry(dir: string, line: string): void {
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, "entry.txt"), line, "utf8");
+}
+
+writeEntry(resolveOutDir(), ENTRY);
